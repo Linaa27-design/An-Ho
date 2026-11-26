@@ -220,9 +220,14 @@ if (rvGrid && rvBtns.length) {
       select((i + k + tabs.length) % tabs.length, { focus: true });
     });
   });
-  // Knoppen "Ook bij AN HO" openen meteen de juiste categorie
-  document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', () => {
+  // Portalen en knoppen "Ook bij AN HO": open de juiste categorie en spring meteen naar de prijzen
+  const panelBox = document.querySelector('.prices-panel');
+  document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', (e) => {
     const i = tabs.findIndex((t) => t.id === 'pl-tab-' + a.dataset.tab);
-    if (i > -1) select(i);
+    if (i < 0) return;
+    e.preventDefault();
+    select(i);
+    history.replaceState(null, '', '#prijzen');
+    (panelBox || tabs[i]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }));
 })();
