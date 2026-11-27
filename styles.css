@@ -698,6 +698,9 @@ section { position: relative; }
 .final-cta p:not(.eyebrow) { color: rgba(255,255,255,.78); font-size: 16px; margin-bottom: 36px; max-width: 380px; }
 .final-actions { display: flex; align-items: center; gap: 14px; }
 .final-route:hover { background: #fff; color: var(--navy); border-color: #fff; }
+.final-cta p.final-alt { margin: 18px 0 0; max-width: none; font-size: 14px; color: rgba(255,255,255,.62); }
+.final-alt a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); transition: border-color .25s; }
+.final-alt a:hover { border-color: #fff; }
 
 /* Bezoek onze salon: rustig onder de boekknop, op hetzelfde avondlicht */
 .final-visit {
