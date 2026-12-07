@@ -14,7 +14,6 @@
   const intro = document.getElementById('intro');
   if (!intro) return;
   if (!d.classList.contains('intro-on')) { intro.remove(); return; }
-  try { sessionStorage.setItem('anho-intro-sessie', '1'); } catch (e) {}
 
   // Tijdens de intro is de pagina eronder niet bereikbaar met Tab of schermlezer
   const behind = [...document.body.children].filter((el) => el !== intro && el.tagName !== 'SCRIPT');
