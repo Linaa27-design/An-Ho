@@ -16,8 +16,71 @@
   <link rel="preload" href="media/portal.jpg" as="image" />
   <link rel="preload" href="media/hero-model.webp" as="image" />
   <link rel="stylesheet" href="styles.css?v=20261127a" />
+  <script>
+    /* Intro alleen bij wie beweging toelaat, en maar één keer per bezoek (sessie).
+       ?intro = toch opnieuw tonen, ?lite = lichte versie, ?geen-intro = zonder */
+    (function () {
+      var q = location.search, d = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]geen-intro/.test(q)) return;
+      try { if (sessionStorage.getItem('anho-intro-sessie') && !/[?&]intro/.test(q)) return; } catch (e) {}
+      d.classList.add('intro-on');
+      var c = navigator.connection;
+      if (/[?&]lite/.test(q) || (c && c.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) d.classList.add('intro-lite');
+    })();
+  </script>
+  <link rel="stylesheet" href="intro.css?v=20261207" />
+  <link rel="stylesheet" href="homepage.css?v=20261207" />
 </head>
 <body>
+  <!-- ================= INTRO v4 — welkomsttekst bij het portaal → één doorlopend camerashot door de boog de kristallen tunnel in → licht → het model → homepage (voorstel) ================= -->
+  <div class="intro" id="intro" role="region" aria-label="Welkom bij AN HO">
+    <div class="intro-scene" aria-hidden="true">
+      <div class="intro-space">
+        <!-- Het goedgekeurde portaal (eerste beeld van de video) en de video zelf: de camera loopt door de boog
+             en gaat zonder knip de kristallen tunnel in. Bron kiest intro.js: data-src (breed) of data-src-m (staand, gsm). -->
+        <div class="intro-bg">
+          <!-- gsm (staand): eigen startbeeld met de hele boog, gelijk aan het eerste beeld van de gsm-video -->
+          <picture>
+            <source media="(max-width: 859px) and (max-aspect-ratio: 3/4)" srcset="media/intro-start-mobiel.jpg?v=9" />
+            <img class="ib ib-portal" src="media/intro-start.jpg?v=7" alt="" decoding="async" />
+          </picture>
+          <video class="ib ib-ride" muted playsinline preload="auto" disablepictureinpicture data-src="media/intro-tunnelrit.mp4?v=13" data-src-m="media/intro-tunnelrit-mobiel.mp4?v=13"></video>
+          <span class="ib-glow"></span>
+        </div>
+
+        <!-- Het licht aan het einde van de tunnel -->
+        <div class="intro-pearl"><span class="ip-core"></span><span class="ip-sheen"></span></div>
+
+        <!-- Het goedgekeurde model (dezelfde foto als in de hero) -->
+        <div class="ed-model">
+          <div class="ed-model-par">
+            <img src="media/hero-model.webp" alt="" width="740" height="1199" />
+            <span class="hero-model-tint"></span>
+            <span class="hero-model-rim rim-left"></span>
+            <span class="hero-model-rim rim-right"></span>
+            <span class="ed-sheen"></span>
+          </div>
+        </div>
+      </div>
+      <canvas class="intro-motes"></canvas>
+    </div>
+
+    <!-- Grote titel over het hele scherm. Regelbreuken: desktop 2 regels, gsm 3 regels (br.br-d / br.br-m);
+         de lettergrootte past intro.js aan de schermbreedte aan. -->
+    <div class="intro-copy">
+      <p class="ic-title"><span class="ic-w">Welcome to</span> <br class="br-m" /><span class="ic-w">the</span> <br class="br-d" /><span class="ic-w"><em>world</em></span> <br class="br-m" /><span class="ic-w"><em>of beauty.</em></span></p>
+      <p class="ic-brand"><span class="ic-w">AN HO Beauty Nails Spa</span></p>
+    </div>
+
+    <div class="intro-ctrl">
+      <button class="intro-sound" type="button" aria-pressed="false" aria-label="Geluid aan">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path class="is-spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path class="is-on" d="M15.5 8.8a4.4 4.4 0 0 1 0 6.4M18 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="is-off" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="isd-label">Geluid</span>
+      </button>
+      <button class="intro-skip" type="button">Intro overslaan</button>
+    </div>
+  </div>
+<!-- /INTRO -->
   <a class="skip" href="#main">Ga naar de inhoud</a>
 
   <!-- ================= HEADER ================= -->
@@ -604,5 +667,7 @@
 
   <script src="script.js?v=20261126d"></script>
   <script src="hero.js?v=20261126a"></script>
+  <script src="intro.js?v=20261207"></script>
+  <script src="homepage.js?v=20261207"></script>
 </body>
 </html>

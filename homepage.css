@@ -1,0 +1,101 @@
+/* =========================================================
+   Voorstel — aanvullingen op de homepage (komt ná styles.css).
+   1. Haar van het model loopt zacht over in de achtergrond
+   2. Behandelingen: rustige crystal-galerij met diepte
+   De echte website (website/) blijft ongewijzigd tot dit is goedgekeurd.
+   ========================================================= */
+
+/* ---------- 1. Model: zachte haarrand ----------
+   De uitsnede loopt door de losse haarlokken. Geen donkere contourlijn meer (die tekende de knip),
+   de randkleur van de lokken wordt gezuiverd (homepage.js) en het portaallicht valt alleen nog
+   op schouders en arm, niet op de fijne lokken. */
+.hero-model img {
+  filter: drop-shadow(0 0 20px rgba(160, 215, 255, .32)) saturate(.95) contrast(1.02);
+}
+.hero-model-rim {
+  background: linear-gradient(to bottom, rgba(185, 226, 255, 0) 0%, rgba(185, 226, 255, 0) 34%, rgba(195, 230, 255, .75) 52%, rgba(185, 226, 255, 0) 86%);
+}
+
+/* ---------- 2. Behandelingen: crystal-galerij ---------- */
+/* parelwitte en ijsblauwe ruimte, die boven en onder zacht overloopt in de rest van de pagina */
+.treatments.tg::after {
+  content: ""; position: absolute; z-index: -2; pointer-events: none;
+  inset: -80px 0 -20px;
+  background:
+    radial-gradient(ellipse 46% 34% at 50% 46%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 34% 30% at 14% 40%, rgba(190, 220, 245, .5), rgba(190, 220, 245, 0) 72%),
+    radial-gradient(ellipse 34% 30% at 86% 46%, rgba(190, 220, 245, .45), rgba(190, 220, 245, 0) 72%),
+    linear-gradient(180deg, #EEF4FA 0%, #E6EFF8 55%, #EDF3F9 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+}
+
+/* een vage glazen portaalboog achter het raster: het portaal uit de intro, heel stil op de achtergrond */
+.tg-portal {
+  position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: -64px; bottom: -36px; width: min(116%, 1200px);
+  translate: -50% 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  border: 1px solid rgba(255, 255, 255, .85); border-bottom: 0;
+  background:
+    radial-gradient(ellipse 60% 34% at 50% 14%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(228, 240, 251, .55), rgba(228, 240, 251, .18) 70%, rgba(228, 240, 251, 0));
+  box-shadow:
+    0 0 0 7px rgba(255, 255, 255, .14),
+    0 0 46px rgba(168, 210, 242, .32),
+    inset 0 0 70px rgba(168, 210, 242, .22);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  opacity: 0; scale: .96;
+  transition: opacity 1.8s cubic-bezier(.3, .6, .3, 1), scale 2.2s cubic-bezier(.16, .84, .24, 1);
+}
+/* zachte lichtreflectie die heel traag over de glazen rand van de boog glijdt */
+.tg-portal::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, transparent 38%, rgba(255, 255, 255, .95) 48%, rgba(210, 236, 255, .7) 52%, transparent 62%, transparent 100%);
+  background-size: 300% 100%; background-position: 120% 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: tg-glint 11s ease-in-out infinite 2.5s;
+}
+@keyframes tg-glint { 0% { background-position: 120% 0; } 45%, 100% { background-position: -20% 0; } }
+.arch-grid.tg-live .tg-portal { opacity: 1; scale: 1; }
+
+/* de kaarten: glazen rand met een lichte glans links boven en een ijsblauwe weerschijn rechts onder */
+.tg .arch-frame::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .15) 26%, rgba(255, 255, 255, 0) 55%, rgba(200, 230, 252, .75) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+/* binnenkomst: klein en wazig, diep in het portaal → vloeiend naar voren, landt in het raster */
+.tg .arch-grid { perspective: 1500px; perspective-origin: 50% 35%; }
+.tg .arch-grid .arch.reveal {
+  opacity: 0; transform: none;
+  translate: var(--tx, 0px) var(--ty, 40px) -900px; scale: .82; filter: blur(9px);
+  transition:
+    opacity 1.2s cubic-bezier(.3, .6, .3, 1) var(--d, 0s),
+    translate 1.9s cubic-bezier(.16, .84, .24, 1) var(--d, 0s),
+    scale 1.9s cubic-bezier(.16, .84, .24, 1) var(--d, 0s),
+    filter 1.4s cubic-bezier(.3, .6, .3, 1) var(--d, 0s),
+    transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+.tg .arch-grid .arch.reveal.tg-in { opacity: 1; translate: 0 0 0; scale: 1; filter: blur(0); }
+/* geland: geen filter meer (scherp en licht voor de browser), en een snelle, zachte hover */
+.tg .arch-grid .arch.reveal.tg-done {
+  filter: none;
+  transition: translate .7s cubic-bezier(.2, .7, .2, 1), transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+/* hover: de kaart komt subtiel naar voren, de foto zoomt licht in (zoom zelf staat al in styles.css) */
+.tg .arch-grid .arch.reveal.tg-done:hover,
+.tg .arch-grid .arch.reveal.tg-done:focus-visible { translate: 0 -4px 34px; }
+
+@media (max-width: 860px) {
+  .tg-portal { top: -44px; bottom: -24px; width: 112%; border-radius: 50% 50% 0 0 / 18% 18% 0 0; }
+  .tg .arch-grid .arch.reveal { translate: var(--tx, 0px) var(--ty, 30px) -600px; filter: blur(7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-portal { opacity: 1; scale: 1; transition: none; }
+  .tg-portal::after { animation: none; }
+}
