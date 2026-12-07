@@ -52,31 +52,59 @@
     }
   }
   const modelImg = document.querySelector('.hero-model img');
+  // Veiligheid: het model mag nooit verdwijnen. Het nieuwe beeld wordt alleen gebruikt als het even
+  // zichtbaar is als het origineel (Safari leverde in een worker soms een leeg, doorzichtig beeld op).
+  function dekking(src) {
+    const c = document.createElement('canvas'); c.width = 74; c.height = 120;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 74, 120);
+    const d = g.getImageData(0, 0, 74, 120).data; let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
+    return n;
+  }
   function haarZuiveren() {
+    const W = modelImg.naturalWidth, H = modelImg.naturalHeight;
+    let id, ref;
+    try {
+      ref = dekking(modelImg);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(modelImg, 0, 0);
+      id = g.getImageData(0, 0, W, H);
+    } catch (e) { return; }
+    if (ref < 1500) return;   // het origineel is (nog) niet goed leesbaar: niets aanraken
     const zet = (blob) => {
+      if (!blob) return;
       const url = URL.createObjectURL(blob), n = new Image();
       n.src = url;
-      n.decode().then(() => { modelImg.src = url; }).catch(() => URL.revokeObjectURL(url));
+      n.decode().then(() => {
+        if (dekking(n) >= ref * 0.97) modelImg.src = url;
+        else URL.revokeObjectURL(url);
+      }).catch(() => URL.revokeObjectURL(url));
     };
-    if (window.Worker && window.OffscreenCanvas && window.createImageBitmap) {
-      const code = zuiver.toString() + '\nonmessage = async (e) => { const b = e.data, W = b.width, H = b.height;' +
-        ' const c = new OffscreenCanvas(W, H), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(b, 0, 0);' +
-        ' const id = g.getImageData(0, 0, W, H); zuiver(id.data, W, H); g.putImageData(id, 0, 0);' +
-        ' postMessage(await c.convertToBlob({ type: "image/png" })); };';
+    // op deze computer coderen (geen worker of geen OffscreenCanvas)
+    const lokaal = (data) => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0);
+      c.toBlob(zet, 'image/png');
+    };
+    if (window.Worker) {
+      // de pixels zelf gaan naar de worker (geen ImageBitmap); de worker rekent en maakt er een png van
+      const code = zuiver.toString() + '\nonmessage = async (e) => { const { buf, W, H } = e.data, d = new Uint8ClampedArray(buf);' +
+        ' zuiver(d, W, H);' +
+        ' if (typeof OffscreenCanvas === "undefined") { postMessage({ buf: d.buffer }, [d.buffer]); return; }' +
+        ' try { const c = new OffscreenCanvas(W, H); c.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0);' +
+        ' postMessage({ blob: await c.convertToBlob({ type: "image/png" }) }); } catch (err) { postMessage({ buf: d.buffer }, [d.buffer]); } };';
       const wurl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
       let w;
-      try { w = new Worker(wurl); } catch (e) { return; }
-      w.onmessage = (e) => { zet(e.data); w.terminate(); URL.revokeObjectURL(wurl); };
+      try { w = new Worker(wurl); } catch (e) { URL.revokeObjectURL(wurl); return; }
+      w.onmessage = (e) => {
+        w.terminate(); URL.revokeObjectURL(wurl);
+        if (e.data.blob) zet(e.data.blob); else if (e.data.buf) lokaal(new Uint8ClampedArray(e.data.buf));
+      };
       w.onerror = () => { w.terminate(); URL.revokeObjectURL(wurl); };
-      createImageBitmap(modelImg).then((b) => w.postMessage(b, [b])).catch(() => w.terminate());
+      w.postMessage({ buf: id.data.buffer, W, H }, [id.data.buffer]);
     } else {
-      // oudere browsers: één keer rekenen als de browser even niets te doen heeft
-      (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => {
-        const c = document.createElement('canvas'); c.width = modelImg.naturalWidth; c.height = modelImg.naturalHeight;
-        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(modelImg, 0, 0);
-        const id = g.getImageData(0, 0, c.width, c.height); zuiver(id.data, c.width, c.height); g.putImageData(id, 0, 0);
-        c.toBlob((b) => b && zet(b), 'image/png');
-      });
+      zuiver(id.data, W, H);
+      lokaal(id.data);
     }
   }
   if (modelImg) {
